@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Header } from '@/components/Header';
 import { FilterBar } from '@/components/FilterBar';
 import { RecipeCard } from '@/components/RecipeCard';
@@ -6,11 +6,35 @@ import { RecipeCardSkeleton } from '@/components/RecipeCardSkeleton';
 import { useRecipeStore } from '@/store/recipe-store';
 
 export default function HomePage() {
-  const recipes = useRecipeStore((s) => s.getFilteredRecipes());
+  const allRecipes = useRecipeStore((s) => s.recipes);
   const searchQuery = useRecipeStore((s) => s.searchQuery);
   const filterCategory = useRecipeStore((s) => s.filterCategory);
   const filterMaxPrepTime = useRecipeStore((s) => s.filterMaxPrepTime);
   const sortBy = useRecipeStore((s) => s.sortBy);
+
+  const recipes = useMemo(() => {
+    let filtered = [...allRecipes];
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (r) =>
+          r.title.toLowerCase().includes(q) ||
+          r.description.toLowerCase().includes(q) ||
+          r.ingredients.some((i) => i.toLowerCase().includes(q)) ||
+          r.category.toLowerCase().includes(q)
+      );
+    }
+    if (filterCategory) {
+      filtered = filtered.filter((r) => r.category === filterCategory);
+    }
+    if (filterMaxPrepTime) {
+      filtered = filtered.filter((r) => r.prepTime <= filterMaxPrepTime);
+    }
+    filtered.sort((a, b) =>
+      sortBy === 'alphabetical' ? a.title.localeCompare(b.title) : b.createdAt - a.createdAt
+    );
+    return filtered;
+  }, [allRecipes, searchQuery, filterCategory, filterMaxPrepTime, sortBy]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
