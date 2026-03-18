@@ -1,0 +1,123 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Pencil, Trash2, Plus } from 'lucide-react';
+import { Header } from '@/components/Header';
+import { RecipeForm } from '@/components/RecipeForm';
+import { useRecipeStore } from '@/store/recipe-store';
+import { Recipe } from '@/types/recipe';
+import { toast } from 'sonner';
+
+export default function AdminPage() {
+  const { recipes, isAuthenticated, deleteRecipe } = useRecipeStore();
+  const navigate = useNavigate();
+  const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+
+  if (!isAuthenticated) {
+    navigate('/login');
+    return null;
+  }
+
+  const handleDelete = (id: string) => {
+    deleteRecipe(id);
+    setDeleteConfirm(null);
+    toast.success('Recipe removed from the collection.');
+  };
+
+  const handleEdit = (recipe: Recipe) => {
+    setEditingRecipe(recipe);
+    setShowForm(true);
+  };
+
+  const handleFormClose = () => {
+    setShowForm(false);
+    setEditingRecipe(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="container py-6 md:py-12 max-w-3xl">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.2, 0, 0, 1] }}
+        >
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+                Admin
+              </h1>
+              <p className="mt-1 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                Manage your collection
+              </p>
+            </div>
+            <button
+              onClick={() => { setEditingRecipe(null); setShowForm(true); }}
+              className="inline-flex items-center gap-2 bg-foreground px-4 py-2 text-xs font-mono uppercase tracking-widest text-background hover:bg-foreground/90 transition-colors active:scale-[0.98]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New Recipe
+            </button>
+          </div>
+
+          {showForm && (
+            <div className="mb-8 border border-border p-6">
+              <RecipeForm recipe={editingRecipe} onClose={handleFormClose} />
+            </div>
+          )}
+
+          <div className="divide-y divide-border border border-border">
+            {recipes.map((recipe) => (
+              <div key={recipe.id} className="flex items-center justify-between p-4 gap-4">
+                <div className="min-w-0">
+                  <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                    {recipe.category}
+                  </span>
+                  <h3 className="font-display text-base font-semibold tracking-tight text-foreground truncate">
+                    {recipe.title}
+                  </h3>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => handleEdit(recipe)}
+                    className="p-2 border border-border text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
+                    aria-label="Edit"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  {deleteConfirm === recipe.id ? (
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => handleDelete(recipe.id)}
+                        className="px-3 py-2 bg-destructive text-destructive-foreground text-xs font-mono uppercase tracking-widest"
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        onClick={() => setDeleteConfirm(null)}
+                        className="px-3 py-2 border border-border text-xs font-mono uppercase tracking-widest text-muted-foreground"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setDeleteConfirm(recipe.id)}
+                      className="p-2 border border-border text-muted-foreground hover:text-destructive hover:border-destructive transition-colors"
+                      aria-label="Delete"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </main>
+    </div>
+  );
+}
