@@ -6,8 +6,11 @@ import { RecipeCardSkeleton } from '@/components/RecipeCardSkeleton';
 import { useRecipeStore } from '@/store/recipe-store';
 
 export default function HomePage() {
-  const getFilteredRecipes = useRecipeStore((s) => s.getFilteredRecipes);
-  const recipes = getFilteredRecipes();
+  const recipes = useRecipeStore((s) => s.getFilteredRecipes());
+  const searchQuery = useRecipeStore((s) => s.searchQuery);
+  const filterCategory = useRecipeStore((s) => s.filterCategory);
+  const filterMaxPrepTime = useRecipeStore((s) => s.filterMaxPrepTime);
+  const sortBy = useRecipeStore((s) => s.sortBy);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
