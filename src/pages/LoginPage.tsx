@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Header } from '@/components/Header';
 import { useRecipeStore } from '@/store/recipe-store';
 import { toast } from 'sonner';
 
@@ -28,7 +29,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="min-h-screen bg-background flex flex-col">
+      <Header />
+      <div className="flex-1 flex items-center justify-center">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -78,6 +81,7 @@ export default function LoginPage() {
           </button>
         </form>
       </motion.div>
+      </div>
     </div>
   );
 }
