@@ -81,6 +81,7 @@ export default function LoginPage() {
           </button>
         </form>
       </motion.div>
+      </div>
     </div>
   );
 }
