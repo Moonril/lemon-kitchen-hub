@@ -30,7 +30,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <Header />
+      <Header showSearch={false} />
       <div className="flex-1 flex items-center justify-center">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
