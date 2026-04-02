@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useRecipeStore } from '@/store/recipe-store';
 import { Search, LogIn, LogOut, ChefHat } from 'lucide-react';
 
-export function Header() {
+export function Header({ showSearch = true }: { showSearch?: boolean }) {
   const { isAuthenticated, logout, searchQuery, setSearch } = useRecipeStore();
 
   return (
@@ -17,16 +17,18 @@ export function Header() {
           </span>
         </Link>
 
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search recipes, ingredients…"
-            value={searchQuery}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-9 w-full border-b-2 border-border bg-transparent pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
-          />
-        </div>
+        {showSearch && (
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search recipes, ingredients…"
+              value={searchQuery}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-9 w-full border-b-2 border-border bg-transparent pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
+            />
+          </div>
+        )}
 
         <nav className="flex items-center gap-3 shrink-0">
           {isAuthenticated && (
