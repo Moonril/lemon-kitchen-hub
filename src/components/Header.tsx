@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useRecipeStore } from '@/store/recipe-store';
 import { Search, LogIn, LogOut, ChefHat } from 'lucide-react';
 
-export function Header() {
+export function Header({ showSearch = true }: { showSearch?: boolean }) {
   const { isAuthenticated, logout, searchQuery, setSearch } = useRecipeStore();
 
   return (
