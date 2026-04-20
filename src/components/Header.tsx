@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useRecipeStore } from '@/store/recipe-store';
-import { Search, LogIn, LogOut, ChefHat } from 'lucide-react';
+import { Search, LogIn, LogOut, ChefHat, Sun, Moon } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { useTheme } from '@/hooks/use-theme';
 
 export function Header({ showSearch = true }: { showSearch?: boolean }) {
   const { isAuthenticated, logout, searchQuery, setSearch } = useRecipeStore();
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
@@ -31,6 +34,15 @@ export function Header({ showSearch = true }: { showSearch?: boolean }) {
         )}
 
         <nav className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5" aria-label="Toggle theme">
+            <Sun className="h-3.5 w-3.5 text-muted-foreground" />
+            <Switch
+              checked={isDark}
+              onCheckedChange={toggleTheme}
+              aria-label="Toggle dark mode"
+            />
+            <Moon className="h-3.5 w-3.5 text-muted-foreground" />
+          </div>
           {isAuthenticated && (
             <Link
               to="/admin"
