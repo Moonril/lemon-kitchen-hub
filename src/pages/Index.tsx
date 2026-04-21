@@ -4,8 +4,10 @@ import { FilterBar } from '@/components/FilterBar';
 import { RecipeCard } from '@/components/RecipeCard';
 import { RecipeCardSkeleton } from '@/components/RecipeCardSkeleton';
 import { useRecipeStore } from '@/store/recipe-store';
+import { useT } from '@/hooks/use-language';
 
 export default function HomePage() {
+  const t = useT();
   const allRecipes = useRecipeStore((s) => s.recipes);
   const searchQuery = useRecipeStore((s) => s.searchQuery);
   const filterCategory = useRecipeStore((s) => s.filterCategory);
@@ -48,10 +50,10 @@ export default function HomePage() {
       <main className="container py-6 md:py-12">
         <div className="mb-6">
           <h1 className="font-display text-4xl font-semibold tracking-tight text-foreground">
-            Recipes
+            {t('home.title')}
           </h1>
           <p className="mt-1 text-sm font-mono uppercase tracking-widest text-muted-foreground">
-            Simple food, clearly explained.
+            {t('home.subtitle')}
           </p>
         </div>
 
@@ -65,9 +67,9 @@ export default function HomePage() {
           </div>
         ) : recipes.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="font-display text-xl text-foreground">Your pantry is empty.</p>
+            <p className="font-display text-xl text-foreground">{t('home.empty.title')}</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              No lemons found. Try a different ingredient.
+              {t('home.empty.desc')}
             </p>
           </div>
         ) : (
