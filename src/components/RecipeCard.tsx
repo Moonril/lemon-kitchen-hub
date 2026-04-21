@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Clock } from 'lucide-react';
 import { Recipe } from '@/types/recipe';
+import { useT } from '@/hooks/use-language';
 
 interface RecipeCardProps {
   recipe: Recipe;
 }
 
 export function RecipeCard({ recipe }: RecipeCardProps) {
+  const t = useT();
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -28,7 +30,7 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
             />
           ) : (
             <div className="flex h-full items-center justify-center text-muted-foreground text-sm font-mono">
-              No image
+              {t('recipe.noImage')}
             </div>
           )}
         </div>
@@ -44,7 +46,7 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
           </p>
           <div className="mt-3 flex items-center gap-1.5 text-xs font-mono text-muted-foreground tabular-nums">
             <Clock className="h-3.5 w-3.5" />
-            {recipe.prepTime} min
+            {recipe.prepTime} {t('recipe.min')}
           </div>
         </div>
       </Link>

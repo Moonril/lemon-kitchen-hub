@@ -1,7 +1,9 @@
 import { useRecipeStore } from '@/store/recipe-store';
 import { SortOption } from '@/types/recipe';
+import { useT } from '@/hooks/use-language';
 
 export function FilterBar() {
+  const t = useT();
   const {
     filterCategory,
     setFilterCategory,
@@ -15,7 +17,7 @@ export function FilterBar() {
   const categories = getCategories();
 
   const prepTimeOptions = [
-    { label: 'Any', value: null },
+    { label: t('filter.any'), value: null },
     { label: '≤ 15m', value: 15 },
     { label: '≤ 30m', value: 30 },
     { label: '≤ 60m', value: 60 },
@@ -33,7 +35,7 @@ export function FilterBar() {
               : 'border-border text-muted-foreground hover:text-foreground'
           }`}
         >
-          All
+          {t('filter.all')}
         </button>
         {categories.map((cat) => (
           <button
@@ -77,8 +79,8 @@ export function FilterBar() {
         onChange={(e) => setSortBy(e.target.value as SortOption)}
         className="bg-transparent text-xs font-mono uppercase tracking-widest text-muted-foreground border border-border px-3 py-1.5 focus:outline-none focus:border-foreground cursor-pointer"
       >
-        <option value="newest">Newest</option>
-        <option value="alphabetical">A–Z</option>
+        <option value="newest">{t('filter.sort.newest')}</option>
+        <option value="alphabetical">{t('filter.sort.alpha')}</option>
       </select>
     </div>
   );
