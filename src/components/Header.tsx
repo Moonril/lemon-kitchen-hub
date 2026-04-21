@@ -38,12 +38,12 @@ export function Header({ showSearch = true }: { showSearch?: boolean }) {
         )}
 
         <nav className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center gap-0.5 border border-border" aria-label="Switch language">
+          <div className="flex items-center border border-border" aria-label="Switch language">
             {(['en', 'it'] as const).map((lng) => (
               <button
                 key={lng}
                 onClick={() => setLanguage(lng)}
-                className={`px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors ${
+                className={`px-2.5 py-1 text-xs font-mono uppercase tracking-widest transition-colors ${
                   language === lng
                     ? 'bg-foreground text-background'
                     : 'text-muted-foreground hover:text-foreground'
