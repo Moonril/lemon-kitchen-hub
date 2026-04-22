@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Pencil, Trash2, Plus } from 'lucide-react';
@@ -15,10 +15,19 @@ export default function AdminPage() {
   const [showForm, setShowForm] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
-  if (!isAuthenticated) {
+  /* if (!isAuthenticated) {
     navigate('/login');
     return null;
-  }
+  } */
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate('/login');
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
 
   const handleDelete = (id: string) => {
     deleteRecipe(id);
