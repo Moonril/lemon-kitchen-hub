@@ -4,9 +4,12 @@ import { Search, LogIn, LogOut, ChefHat, Sun, Moon } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguageStore, useT } from '@/hooks/use-language';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 
 export function Header({ showSearch = true }: { showSearch?: boolean }) {
-  const { isAuthenticated, logout, searchQuery, setSearch } = useRecipeStore();
+  const { searchQuery, setSearch } = useRecipeStore();
+  const { user } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const language = useLanguageStore((s) => s.language);
   const setLanguage = useLanguageStore((s) => s.setLanguage);
@@ -62,31 +65,36 @@ export function Header({ showSearch = true }: { showSearch?: boolean }) {
             />
             <Moon className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
-          {isAuthenticated && (
-            <Link
+
+          {user && (<Link
               to="/admin"
               className="text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
             >
               {t('header.admin')}
-            </Link>
-          )}
-          {isAuthenticated ? (
-            <button
-              onClick={logout}
-              className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              {t('header.logout')}
-            </button>
-          ) : (
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              {t('header.login')}
-            </Link>
-          )}
+            </Link>)
+            }
+
+          
+          {user ? (
+          <button
+            onClick={async () => {
+              await supabase.auth.signOut();
+              window.location.href = '/';
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            {t('header.logout')}
+          </button>
+        ) : (
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <LogIn className="h-3.5 w-3.5" />
+            {t('header.login')}
+          </Link>
+        )}
         </nav>
       </div>
     </header>

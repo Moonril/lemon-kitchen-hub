@@ -14,60 +14,56 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const login = useRecipeStore((s) => s.login);
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
+  e.preventDefault();
+  setError('');
 
-    if (!email || !password) {
-      setError('Email and password required.');
+  if (!email || !password) {
+    setError('Email and password required.');
+    return;
+  }
+
+  if (mode === 'signup') {
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
       return;
     }
 
-    if (mode === 'signup') {
-      if (password.length < 6) {
-        setError('Password must be at least 6 characters.');
-        return;
-      }
-      setLoading(true);
-      const { error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: `${window.location.origin}/admin` },
-      });
-      setLoading(false);
-      if (signUpError) {
-        setError(signUpError.message);
-        return;
-      }
-      toast.success('Account created. Check your email to confirm.');
-      setMode('signin');
-      return;
-    }
-
-    // Sign in: try Supabase first, fall back to legacy mock admin
     setLoading(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: `${window.location.origin}/admin` },
+    });
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    toast.success('Account created. Check your email to confirm.');
+    setMode('signin');
+    return;
+  }
+
+    
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     setLoading(false);
 
-    if (!signInError) {
-      toast.success('Welcome back, chef.');
-      navigate('/admin');
+    if (error) {
+      setError(error.message);
       return;
     }
 
-    if (login(email, password)) {
-      toast.success('Welcome back, chef.');
-      navigate('/admin');
-      return;
-    }
-
-    setError('Invalid credentials.');
+    toast.success('Welcome back, chef.');
+    navigate('/admin');
   };
 
   const isSignup = mode === 'signup';

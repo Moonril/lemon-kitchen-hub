@@ -7,26 +7,25 @@ import { RecipeForm } from '@/components/RecipeForm';
 import { useRecipeStore } from '@/store/recipe-store';
 import { Recipe } from '@/types/recipe';
 import { toast } from 'sonner';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function AdminPage() {
-  const { recipes, isAuthenticated, deleteRecipe } = useRecipeStore();
+  const { recipes, deleteRecipe } = useRecipeStore();
   const navigate = useNavigate();
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
-  /* if (!isAuthenticated) {
-    navigate('/login');
-    return null;
-  } */
+  const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!loading && !user) {
       navigate('/login');
     }
-  }, [isAuthenticated, navigate]);
+  }, [user, loading, navigate]);
 
-  if (!isAuthenticated) return null;
+  if (loading) return <div>Loading...</div>;
+  if (!user) return null;
 
 
   const handleDelete = (id: string) => {
