@@ -24,7 +24,13 @@ export default function AdminPage() {
     }
   }, [user, loading, navigate]);
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-sm text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
   if (!user) return null;
 
 

@@ -9,7 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 export function Header({ showSearch = true }: { showSearch?: boolean }) {
   const { searchQuery, setSearch } = useRecipeStore();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const language = useLanguageStore((s) => s.language);
   const setLanguage = useLanguageStore((s) => s.setLanguage);
@@ -66,7 +66,7 @@ export function Header({ showSearch = true }: { showSearch?: boolean }) {
             <Moon className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
 
-          {user && (<Link
+          {!loading && user && (<Link
               to="/admin"
               className="text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
             >
