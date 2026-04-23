@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useRecipeStore } from '@/store/recipe-store';
 import { Recipe } from '@/types/recipe';
 import { toast } from 'sonner';
+import { supabase } from '@/lib/supabase';
 
 interface RecipeFormProps {
   recipe?: Recipe | null;
@@ -9,11 +10,10 @@ interface RecipeFormProps {
 }
 
 export function RecipeForm({ recipe, onClose }: RecipeFormProps) {
-  const { addRecipe, updateRecipe } = useRecipeStore();
+  
   const isEditing = !!recipe;
 
   const [title, setTitle] = useState(recipe?.title ?? '');
-  const [description, setDescription] = useState(recipe?.description ?? '');
   const [category, setCategory] = useState(recipe?.category ?? '');
   const [image, setImage] = useState(recipe?.image ?? '');
   const [prepTime, setPrepTime] = useState(recipe?.prepTime?.toString() ?? '');
@@ -24,7 +24,6 @@ export function RecipeForm({ recipe, onClose }: RecipeFormProps) {
   const validate = () => {
     const e: Record<string, string> = {};
     if (!title.trim()) e.title = 'Title is required';
-    if (!description.trim()) e.description = 'Description is required';
     if (!category.trim()) e.category = 'Category is required';
     if (!prepTime || isNaN(Number(prepTime)) || Number(prepTime) <= 0)
       e.prepTime = 'Valid prep time required';
@@ -34,13 +33,12 @@ export function RecipeForm({ recipe, onClose }: RecipeFormProps) {
     return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
 
     const data = {
       title: title.trim(),
-      description: description.trim(),
       category: category.trim(),
       image: image.trim(),
       prepTime: Number(prepTime),
@@ -49,12 +47,32 @@ export function RecipeForm({ recipe, onClose }: RecipeFormProps) {
     };
 
     if (isEditing && recipe) {
-      updateRecipe(recipe.id, data);
+      const { error } = await supabase
+        .from('recipes')
+        .update(data)
+        .eq('id', recipe.id);
+
+      if (error) {
+        console.error(error);
+        toast.error('Error updating recipe');
+        return;
+      }
+
       toast.success('Recipe updated.');
     } else {
-      addRecipe(data);
-      toast.success('Recipe added to the collection.');
+      const { error } = await supabase
+        .from('recipes')
+        .insert([data]);
+
+      if (error) {
+        console.error(error);
+        toast.error('Error adding recipe');
+        return;
+      }
+
+      toast.success('Recipe added.');
     }
+
     onClose();
   };
 
@@ -73,11 +91,7 @@ export function RecipeForm({ recipe, onClose }: RecipeFormProps) {
         {errors.title && <p className="text-xs text-destructive mt-1">{errors.title}</p>}
       </div>
 
-      <div>
-        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Description</label>
-        <input value={description} onChange={(e) => setDescription(e.target.value)} className={fieldClass} />
-        {errors.description && <p className="text-xs text-destructive mt-1">{errors.description}</p>}
-      </div>
+      
 
       <div className="grid grid-cols-2 gap-4">
         <div>

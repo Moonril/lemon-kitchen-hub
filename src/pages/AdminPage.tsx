@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { Pencil, Trash2, Plus } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { RecipeForm } from '@/components/RecipeForm';
-import { useRecipeStore } from '@/store/recipe-store';
 import { Recipe } from '@/types/recipe';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
@@ -20,6 +19,8 @@ export default function AdminPage() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
+    if (!user) return;
+
     const fetchRecipes = async () => {
       const { data, error } = await supabase
         .from('recipes')
@@ -30,12 +31,18 @@ export default function AdminPage() {
         console.error(error);
         toast.error('Error loading recipes');
       } else {
-        setRecipes(data);
+        setRecipes(data || []);
       }
     };
 
     fetchRecipes();
-  }, []);
+  }, [user]);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate('/login');
+    }
+  }, [user, loading, navigate]);
 
   if (loading) {
     return (
@@ -45,6 +52,20 @@ export default function AdminPage() {
     );
   }
   if (!user) return null;
+
+  const reloadRecipes = async () => {
+    const { data, error } = await supabase
+      .from('recipes')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      toast.error('Error reloading recipes');
+      return;
+    }
+
+    setRecipes(data || []);
+  };
 
 
   const handleDelete = async (id: string) => {
@@ -102,7 +123,10 @@ export default function AdminPage() {
 
           {showForm && (
             <div className="mb-8 border border-border p-6">
-              <RecipeForm recipe={editingRecipe} onClose={handleFormClose} />
+              <RecipeForm recipe={editingRecipe} onClose={async () => {
+                  handleFormClose();
+                  await reloadRecipes();
+                }} />
             </div>
           )}
 
