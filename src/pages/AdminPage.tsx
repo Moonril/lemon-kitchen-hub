@@ -8,9 +8,10 @@ import { useRecipeStore } from '@/store/recipe-store';
 import { Recipe } from '@/types/recipe';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/lib/supabase';
 
 export default function AdminPage() {
-  const { recipes, deleteRecipe } = useRecipeStore();
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const navigate = useNavigate();
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -19,10 +20,22 @@ export default function AdminPage() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading && !user) {
-      navigate('/login');
-    }
-  }, [user, loading, navigate]);
+    const fetchRecipes = async () => {
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error(error);
+        toast.error('Error loading recipes');
+      } else {
+        setRecipes(data);
+      }
+    };
+
+    fetchRecipes();
+  }, []);
 
   if (loading) {
     return (
@@ -34,10 +47,20 @@ export default function AdminPage() {
   if (!user) return null;
 
 
-  const handleDelete = (id: string) => {
-    deleteRecipe(id);
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase
+      .from('recipes')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      toast.error('Error deleting recipe');
+      return;
+    }
+
+    setRecipes((prev) => prev.filter((r) => r.id !== id));
     setDeleteConfirm(null);
-    toast.success('Recipe removed from the collection.');
+    toast.success('Recipe deleted');
   };
 
   const handleEdit = (recipe: Recipe) => {
