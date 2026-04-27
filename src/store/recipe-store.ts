@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Recipe, SortOption } from '@/types/recipe';
-import { seedRecipes } from '@/data/seed-recipes';
+import { supabase } from '@/lib/supabase';
 
 interface RecipeStore {
   recipes: Recipe[];
@@ -27,7 +27,7 @@ interface RecipeStore {
 export const useRecipeStore = create<RecipeStore>()(
   persist(
     (set, get) => ({
-      recipes: seedRecipes,
+      recipes: [],
       favorites: [],
       searchQuery: '',
       filterCategory: null,
@@ -47,24 +47,105 @@ export const useRecipeStore = create<RecipeStore>()(
             : [...s.favorites, id],
         })),
 
-      addRecipe: (recipe) =>
-        set((s) => ({
-          recipes: [
-            ...s.recipes,
-            { ...recipe, id: crypto.randomUUID(), createdAt: Date.now() },
-          ],
-        })),
 
-      updateRecipe: (id, data) =>
-        set((s) => ({
-          recipes: s.recipes.map((r) => (r.id === id ? { ...r, ...data } : r)),
-        })),
+      fetchRecipes: async () => {
+        const { data, error } = await supabase
+          .from('recipes')
+          .select('*');
 
-      deleteRecipe: (id) =>
+        if (error) {
+          console.error(error);
+          return;
+        }
+
+        const mapped = data.map((r) => ({
+          id: r.id,
+          title: r.title,
+          image: r.image,
+          category: r.category,
+          prepTime: r.prep_time,
+          ingredients: r.ingredients ?? [],
+          steps: r.steps ?? [],
+          createdAt: new Date(r.created_at).getTime(),
+        }));
+
+        set({ recipes: mapped });
+      },
+
+      addRecipe: async (recipe) => {
+        const { data, error } = await supabase
+          .from('recipes')
+          .insert([
+            {
+              title: recipe.title,
+              image: recipe.image,
+              category: recipe.category,
+              prep_time: recipe.prepTime,
+              ingredients: recipe.ingredients,
+              steps: recipe.steps,
+            },
+          ])
+          .select()
+          .single();
+
+        if (error) {
+          console.error(error);
+          return;
+        }
+
+        const newRecipe = {
+          id: data.id,
+          title: data.title,
+          image: data.image,
+          category: data.category,
+          prepTime: data.prep_time,
+          ingredients: data.ingredients ?? [],
+          steps: data.steps ?? [],
+          createdAt: new Date(data.created_at).getTime(),
+        };
+
+        set((s) => ({
+          recipes: [...s.recipes, newRecipe],
+        }));
+      },
+
+      updateRecipe: async (id, updates) => {
+        const { error } = await supabase
+          .from('recipes')
+          .update({
+            ...updates,
+            prep_time: updates.prepTime,
+          })
+          .eq('id', id);
+
+        if (error) {
+          console.error(error);
+          return;
+        }
+
+        set((s) => ({
+          recipes: s.recipes.map((r) =>
+            r.id === id ? { ...r, ...updates } : r
+          ),
+        }));
+      },
+
+      deleteRecipe: async (id) => {
+        const { error } = await supabase
+          .from('recipes')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          console.error(error);
+          return;
+        }
+
         set((s) => ({
           recipes: s.recipes.filter((r) => r.id !== id),
           favorites: s.favorites.filter((f) => f !== id),
-        })),
+        }));
+      },
 
 
       getFilteredRecipes: () => {
@@ -76,7 +157,7 @@ export const useRecipeStore = create<RecipeStore>()(
           filtered = filtered.filter(
             (r) =>
               r.title.toLowerCase().includes(q) ||
-              r.description.toLowerCase().includes(q) ||
+
               r.ingredients.some((i) => i.toLowerCase().includes(q)) ||
               r.category.toLowerCase().includes(q)
           );
@@ -104,6 +185,15 @@ export const useRecipeStore = create<RecipeStore>()(
         return [...new Set(recipes.map((r) => r.category))].sort();
       },
     }),
-    { name: 'lemons-recipes-store' }
+    { 
+      name: 'lemons-recipes-store',
+      partialize: (state) => ({
+        favorites: state.favorites,
+        searchQuery: state.searchQuery,
+        filterCategory: state.filterCategory,
+        filterMaxPrepTime: state.filterMaxPrepTime,
+        sortBy: state.sortBy,
+      }),
+    }
   )
 );
