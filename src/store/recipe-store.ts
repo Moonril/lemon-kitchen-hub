@@ -64,7 +64,7 @@ export const useRecipeStore = create<RecipeStore>()(
           title: r.title,
           image: r.image,
           category: r.category,
-          prepTime: r.prep_time,
+          prepTime: r.prepTime,
           ingredients: r.ingredients ?? [],
           steps: r.steps ?? [],
           createdAt: new Date(r.created_at).getTime(),
@@ -81,7 +81,7 @@ export const useRecipeStore = create<RecipeStore>()(
               title: recipe.title,
               image: recipe.image,
               category: recipe.category,
-              prep_time: recipe.prepTime,
+              prepTime: recipe.prepTime,
               ingredients: recipe.ingredients,
               steps: recipe.steps,
             },
@@ -99,7 +99,7 @@ export const useRecipeStore = create<RecipeStore>()(
           title: data.title,
           image: data.image,
           category: data.category,
-          prepTime: data.prep_time,
+          prepTime: data.prepTime,
           ingredients: data.ingredients ?? [],
           steps: data.steps ?? [],
           createdAt: new Date(data.created_at).getTime(),
@@ -115,7 +115,7 @@ export const useRecipeStore = create<RecipeStore>()(
           .from('recipes')
           .update({
             ...updates,
-            prep_time: updates.prepTime,
+            prepTime: updates.prepTime,
           })
           .eq('id', id);
 
