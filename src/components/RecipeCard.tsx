@@ -41,9 +41,6 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
           <h3 className="mt-1 font-display text-lg font-semibold tracking-tight text-foreground leading-snug">
             {recipe.title}
           </h3>
-          <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-            {recipe.description}
-          </p>
           <div className="mt-3 flex items-center gap-1.5 text-xs font-mono text-muted-foreground tabular-nums">
             <Clock className="h-3.5 w-3.5" />
             {recipe.prepTime} {t('recipe.min')}

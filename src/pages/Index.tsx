@@ -14,6 +14,8 @@ export default function HomePage() {
   const filterMaxPrepTime = useRecipeStore((s) => s.filterMaxPrepTime);
   const sortBy = useRecipeStore((s) => s.sortBy);
 
+  const fetchRecipes = useRecipeStore((s) => s.fetchRecipes);
+
   const recipes = useMemo(() => {
     let filtered = [...allRecipes];
     if (searchQuery) {
@@ -21,8 +23,8 @@ export default function HomePage() {
       filtered = filtered.filter(
         (r) =>
           r.title.toLowerCase().includes(q) ||
-          r.description.toLowerCase().includes(q) ||
-          r.ingredients.some((i) => i.toLowerCase().includes(q)) ||
+          (r.ingredients ?? []).some((i) => i.toLowerCase().includes(q)) ||
+          (r.steps ?? []).some((i) => i.toLowerCase().includes(q)) ||
           r.category.toLowerCase().includes(q)
       );
     }
@@ -37,11 +39,16 @@ export default function HomePage() {
     );
     return filtered;
   }, [allRecipes, searchQuery, filterCategory, filterMaxPrepTime, sortBy]);
+  
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 600);
-    return () => clearTimeout(t);
+      async function load() {
+      await fetchRecipes();
+      setLoading(false);
+    }
+
+    load();
   }, []);
 
   return (

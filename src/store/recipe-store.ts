@@ -19,6 +19,7 @@ interface RecipeStore {
   addRecipe: (recipe: Omit<Recipe, 'id' | 'createdAt'>) => void;
   updateRecipe: (id: string, recipe: Partial<Recipe>) => void;
   deleteRecipe: (id: string) => void;
+  fetchRecipes: () => Promise<void>;
 
   getFilteredRecipes: () => Recipe[];
   getCategories: () => string[];
