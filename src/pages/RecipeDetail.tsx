@@ -33,7 +33,7 @@ export default function RecipeDetail() {
           useRecipeStore.setState((s) => ({
             recipes: [...s.recipes, fetched],
           }));
-          console.log(recipe.image);
+          //console.log(recipe.image);
           
         }
 
