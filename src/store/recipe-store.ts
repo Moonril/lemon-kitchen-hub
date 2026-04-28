@@ -20,6 +20,7 @@ interface RecipeStore {
   updateRecipe: (id: string, recipe: Partial<Recipe>) => void;
   deleteRecipe: (id: string) => void;
   fetchRecipes: () => Promise<void>;
+  getRecipeById: (id: string) => Promise<Recipe | null>;
 
   getFilteredRecipes: () => Recipe[];
   getCategories: () => string[];
@@ -40,6 +41,7 @@ export const useRecipeStore = create<RecipeStore>()(
       setFilterCategory: (cat) => set({ filterCategory: cat }),
       setFilterMaxPrepTime: (time) => set({ filterMaxPrepTime: time }),
       setSortBy: (sort) => set({ sortBy: sort }),
+
 
       toggleFavorite: (id) =>
         set((s) => ({
@@ -72,6 +74,31 @@ export const useRecipeStore = create<RecipeStore>()(
 
         set({ recipes: mapped });
       },
+
+      getRecipeById: async (id: string) => {
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+      if (error) {
+        console.error(error);
+        return null;
+      }
+
+      return {
+        id: data.id,
+        title: data.title,
+        description: data.description,
+        image: data.image,
+        category: data.category,
+        prepTime: data.prep_time,
+        ingredients: data.ingredients ?? [],
+        steps: data.steps ?? [],
+        createdAt: new Date(data.created_at).getTime(),
+      };
+    },
 
       addRecipe: async (recipe) => {
         const { data, error } = await supabase
