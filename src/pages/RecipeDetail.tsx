@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Clock, Heart } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { useRecipeStore } from '@/store/recipe-store';
+import { useEffect, useState } from 'react';
+import { Recipe } from '@/types/recipe';
 
 export default function RecipeDetail() {
   const { id } = useParams<{ id: string }>();
@@ -10,10 +12,45 @@ export default function RecipeDetail() {
   const recipes = useRecipeStore((s) => s.recipes);
   const favorites = useRecipeStore((s) => s.favorites);
   const toggleFavorite = useRecipeStore((s) => s.toggleFavorite);
+  const [recipe, setRecipe] = useState<Recipe | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const recipe = recipes.find((r) => r.id === id);
   const isFav = id ? favorites.includes(id) : false;
 
+  
+  const getRecipeById = useRecipeStore((s) => s.getRecipeById);
+  
+  useEffect(() => {
+    
+    
+    async function load() {
+      let r = recipes.find((r) => r.id === id);
+
+      if (!r && id) {
+        const fetched = await getRecipeById(id);
+
+        if (fetched) {
+          useRecipeStore.setState((s) => ({
+            recipes: [...s.recipes, fetched],
+          }));
+          console.log(recipe.image);
+          
+        }
+
+        r = fetched;
+      }
+
+      setRecipe(r || null);
+      setLoading(false);
+    }
+
+    load();
+  }, [id]);
+  
+  if (loading) {
+    return <div className="p-10">Loading...</div>;
+  }
+  
   if (!recipe) {
     return (
       <div className="min-h-screen bg-background">
@@ -30,6 +67,7 @@ export default function RecipeDetail() {
       </div>
     );
   }
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -66,9 +104,6 @@ export default function RecipeDetail() {
               <h1 className="mt-1 font-display text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
                 {recipe.title}
               </h1>
-              <p className="mt-2 text-base leading-relaxed text-muted-foreground">
-                {recipe.description}
-              </p>
             </div>
             <button
               onClick={() => toggleFavorite(recipe.id)}
