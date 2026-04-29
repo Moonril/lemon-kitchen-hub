@@ -10,7 +10,6 @@ const translations = {
     'header.login': 'Login',
     'header.logout': 'Out',
     'home.title': 'Recipes',
-    'home.subtitle': 'Simple food, clearly explained.',
     'home.empty.title': 'Your pantry is empty.',
     'home.empty.desc': 'No lemons found. Try a different ingredient.',
     'filter.all': 'All',
@@ -48,7 +47,6 @@ const translations = {
     'header.login': 'Accedi',
     'header.logout': 'Esci',
     'home.title': 'Ricette',
-    'home.subtitle': 'Cibo semplice, spiegato chiaramente.',
     'home.empty.title': 'La tua dispensa è vuota.',
     'home.empty.desc': 'Nessun limone trovato. Prova un altro ingrediente.',
     'filter.all': 'Tutte',
@@ -92,7 +90,7 @@ interface LanguageStore {
 export const useLanguageStore = create<LanguageStore>()(
   persist(
     (set) => ({
-      language: 'en',
+      language: 'it',
       setLanguage: (language) => set({ language }),
     }),
     { name: 'lemons-language' }
