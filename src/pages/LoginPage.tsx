@@ -118,7 +118,7 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full bg-foreground py-3 text-xs font-mono uppercase tracking-widest text-background hover:bg-foreground/90 transition-colors active:scale-[0.98] disabled:opacity-50"
             >
-              {loading ? 'Please wait…' : isSignup ? 'Sign Up' : 'Sign In'}
+              {loading ? 'Please wait…' : isSignup ? t('login.button.signup') : t('login.button.login')}
             </button>
           </form>
 
@@ -131,7 +131,7 @@ export default function LoginPage() {
               }}
               className="text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
             >
-              {isSignup ? 'Have an account? Sign in' : "New here? Create an account"}
+              {isSignup ? t('login.description.account') : t('login.description.new')}
             </button>
           </div>
         </motion.div>
