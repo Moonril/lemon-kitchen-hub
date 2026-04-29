@@ -8,6 +8,7 @@ import { Recipe } from '@/types/recipe';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
+import { useT } from '@/hooks/use-language';
 
 export default function AdminPage() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -15,7 +16,8 @@ export default function AdminPage() {
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
-
+  const t = useT();
+  
   const { user, loading } = useAuth();
 
   useEffect(() => {
@@ -109,7 +111,7 @@ export default function AdminPage() {
                 Admin
               </h1>
               <p className="mt-1 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                Manage your collection
+                {t('admin.description')}
               </p>
             </div>
             <button
@@ -117,7 +119,7 @@ export default function AdminPage() {
               className="inline-flex items-center gap-2 bg-foreground px-4 py-2 text-xs font-mono uppercase tracking-widest text-background hover:bg-foreground/90 transition-colors active:scale-[0.98]"
             >
               <Plus className="h-3.5 w-3.5" />
-              New Recipe
+              {t('admin.button.new')}
             </button>
           </div>
 

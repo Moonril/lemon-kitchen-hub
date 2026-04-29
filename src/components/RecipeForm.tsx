@@ -3,6 +3,7 @@ import { useRecipeStore } from '@/store/recipe-store';
 import { Recipe } from '@/types/recipe';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
+import { useT } from '@/hooks/use-language';
 
 interface RecipeFormProps {
   recipe?: Recipe | null;
@@ -20,6 +21,7 @@ export function RecipeForm({ recipe, onClose }: RecipeFormProps) {
   const [ingredients, setIngredients] = useState(recipe?.ingredients?.join('\n') ?? '');
   const [steps, setSteps] = useState(recipe?.steps?.join('\n') ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const t = useT();
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -82,11 +84,11 @@ export function RecipeForm({ recipe, onClose }: RecipeFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
-        {isEditing ? 'Edit Recipe' : 'New Recipe'}
+        {isEditing ? t('admin.form.edit') : t('admin.form.new')}
       </h2>
 
       <div>
-        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Title</label>
+        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">{t('admin.form.title')}</label>
         <input value={title} onChange={(e) => setTitle(e.target.value)} className={fieldClass} />
         {errors.title && <p className="text-xs text-destructive mt-1">{errors.title}</p>}
       </div>
@@ -95,30 +97,30 @@ export function RecipeForm({ recipe, onClose }: RecipeFormProps) {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Category</label>
+          <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">{t('admin.form.category')}</label>
           <input value={category} onChange={(e) => setCategory(e.target.value)} className={fieldClass} />
           {errors.category && <p className="text-xs text-destructive mt-1">{errors.category}</p>}
         </div>
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Prep Time (min)</label>
+          <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">{t('admin.form.prep')}</label>
           <input type="number" value={prepTime} onChange={(e) => setPrepTime(e.target.value)} className={`${fieldClass} tabular-nums font-mono`} />
           {errors.prepTime && <p className="text-xs text-destructive mt-1">{errors.prepTime}</p>}
         </div>
       </div>
 
       <div>
-        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Image URL</label>
+        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">{t('admin.form.image')}</label>
         <input value={image} onChange={(e) => setImage(e.target.value)} className={fieldClass} placeholder="Optional" />
       </div>
 
       <div>
-        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Ingredients (one per line)</label>
+        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">{t('admin.form.ingredients')}</label>
         <textarea value={ingredients} onChange={(e) => setIngredients(e.target.value)} rows={5} className={`${fieldClass} resize-none`} />
         {errors.ingredients && <p className="text-xs text-destructive mt-1">{errors.ingredients}</p>}
       </div>
 
       <div>
-        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Steps (one per line)</label>
+        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">{t('admin.form.steps')}</label>
         <textarea value={steps} onChange={(e) => setSteps(e.target.value)} rows={5} className={`${fieldClass} resize-none`} />
         {errors.steps && <p className="text-xs text-destructive mt-1">{errors.steps}</p>}
       </div>
@@ -128,14 +130,14 @@ export function RecipeForm({ recipe, onClose }: RecipeFormProps) {
           type="submit"
           className="bg-foreground px-6 py-2.5 text-xs font-mono uppercase tracking-widest text-background hover:bg-foreground/90 transition-colors active:scale-[0.98]"
         >
-          {isEditing ? 'Update' : 'Add Recipe'}
+          {isEditing ? t('admin.form.update') : t('admin.form.save.new')}
         </button>
         <button
           type="button"
           onClick={onClose}
           className="border border-border px-6 py-2.5 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
         >
-          Cancel
+          {t('admin.form.cancel')}
         </button>
       </div>
     </form>
