@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Header } from '@/components/Header';
-import { useRecipeStore } from '@/store/recipe-store';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useLanguageStore, useT } from '@/hooks/use-language';
+
 
 type Mode = 'signin' | 'signup';
 
@@ -15,6 +16,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const t = useT();
 
   const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
@@ -79,10 +81,10 @@ export default function LoginPage() {
           className="w-full max-w-sm px-6"
         >
           <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground text-center">
-            {isSignup ? 'Create account' : 'Login'}
+            {isSignup ? t('login.title.create') : t('login.title.login')}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground text-center">
-            {isSignup ? 'Join the kitchen.' : 'admin@lemons.co / lemons123'}
+            Join the kitchen.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-6">
@@ -94,7 +96,7 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-2 w-full border-b-2 border-border bg-transparent py-2 text-foreground focus:border-primary focus:outline-none transition-colors"
+                className="mt-2 w-full border-b-2 border-border bg-transparent p-2 text-foreground focus:border-primary focus:outline-none transition-colors"
               />
             </div>
             <div>
@@ -105,7 +107,7 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-2 w-full border-b-2 border-border bg-transparent py-2 text-foreground focus:border-primary focus:outline-none transition-colors"
+                className="mt-2 w-full border-b-2 border-border bg-transparent p-2 text-foreground focus:border-primary focus:outline-none transition-colors"
               />
             </div>
 

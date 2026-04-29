@@ -5,6 +5,7 @@ import { Header } from '@/components/Header';
 import { useRecipeStore } from '@/store/recipe-store';
 import { useEffect, useState } from 'react';
 import { Recipe } from '@/types/recipe';
+import { useLanguageStore, useT } from '@/hooks/use-language';
 
 export default function RecipeDetail() {
   const { id } = useParams<{ id: string }>();
@@ -14,6 +15,7 @@ export default function RecipeDetail() {
   const toggleFavorite = useRecipeStore((s) => s.toggleFavorite);
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
+  const t = useT();
 
   const isFav = id ? favorites.includes(id) : false;
 
@@ -83,7 +85,7 @@ export default function RecipeDetail() {
             className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors mb-6"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back
+            {t('detail.back')}
           </button>
 
           {recipe.image && (
@@ -125,7 +127,7 @@ export default function RecipeDetail() {
             {/* Ingredients */}
             <div>
               <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">
-                Ingredients
+                {t('detail.ingredients')}
               </h2>
               <ul className="space-y-2">
                 {recipe.ingredients.map((ing, i) => (
@@ -142,7 +144,7 @@ export default function RecipeDetail() {
             {/* Steps */}
             <div>
               <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">
-                Method
+                {t('detail.method')}
               </h2>
               <ol className="space-y-4">
                 {recipe.steps.map((step, i) => (
