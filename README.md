@@ -24,7 +24,6 @@ A simple recipe book used to digitalize all our family recipes, deployed through
 
 ## To do
 
-- navabar in mobile
 - change behaviour in admin page when opening form
 - limit number of users
 - add new recipes
